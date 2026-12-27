@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delivery Counter</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--ac:#2563eb;--ok:#16a34a;--bad:#dc2626;--bd:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#1a1d23;--tx:#f1f3f5;--mut:#9aa3af;--bd:#2a2f38;--ac:#60a5fa;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#1a1d23;--tx:#f1f3f5;--mut:#9aa3af;--bd:#2a2f38;--ac:#60a5fa;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;max-width:520px;margin:0 auto;padding:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;text-align:center}
+.st b{display:block;font-size:30px}
+.st span{font-size:12px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tab{padding:14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px;font-weight:600}
+.tab.on{border-color:var(--ac);color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input{width:100%;font-size:24px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.chg{margin:14px 0;padding:14px;border-radius:12px;text-align:center;background:var(--bg)}
+.chg small{display:block;color:var(--mut);font-size:13px}
+.chg b{font-size:40px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.big{width:100%;padding:16px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:18px;font-weight:700}
+.big:disabled{opacity:.4}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.row:last-child{border:0}
+.mut{color:var(--mut)}
+.ghost{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:14px}
+.acts{display:flex;gap:8px;justify-content:space-between}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="stats">
+  <div class="st"><b id="nPaid">0</b><span>Paid</span></div>
+  <div class="st"><b id="nOnl">0</b><span>Online</span></div>
+  <div class="st"><b id="nAll">0</b><span>Total</span></div>
+</div>
+<div class="card" style="margin-top:8px;text-align:center"><small class="mut">Total cash payments (receipts)</small><b id="cash" style="display:block;font-size:34px">£0.00</b><div class="mut" style="font-size:13px">Handed over: <b id="given">£0.00</b> · Change returned: <b id="retn">£0.00</b></div></div>
+
+<div class="card" style="margin-top:8px"><b>Earnings</b><label for="hrs">Hours worked today (£7.00 per hour)</label><input id="hrs" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0"><div class="row"><span>Hourly pay</span><b id="ePay">£0.00</b></div><div class="row"><span>Deliveries (£2.50 each)</span><b id="eDel">£0.00</b></div><div class="row"><span><b>Total earnings</b></span><b id="eTot" class="ok" style="font-size:22px">£0.00</b></div></div>
+
+<div class="tabs">
+  <button class="tab on" id="tPaid">Paid (cash)</button>
+  <button class="tab" id="tOnl">Online</button>
+</div>
+
+<div class="card" id="paidBox">
+  <label for="rec">Receipt amount (£)</label>
+  <input id="rec" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+  <label for="giv">Money given by customer (£)</label>
+  <input id="giv" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+  <div class="chg"><small id="chgLbl">Change to return</small><b id="chg">£0.00</b></div>
+  <button class="big" id="addPaid" disabled>Confirm paid delivery</button>
+</div>
+
+<div class="card hide" id="onlBox">
+  <p class="mut" style="margin-top:0">Already paid online, nothing to collect.</p>
+  <button class="big" id="addOnl">+1 Online delivery</button>
+</div>
+
+<div class="card">
+  <div class="acts" style="margin-bottom:8px">
+    <b>Today’s deliveries</b>
+    <span>
+      <button class="ghost" id="undo">Undo last</button>
+      <button class="ghost" id="reset">New day</button>
+    </span>
+  </div>
+  <div id="confirmBox" class="hide" style="margin-bottom:8px">
+    <span class="bad">Clear all counts?</span>
+    <button class="ghost" id="yes">Yes, clear</button>
+    <button class="ghost" id="no">Cancel</button>
+  </div>
+  <div id="log"><div class="mut">No deliveries yet.</div></div>
+</div>
+
+<script>
+var KEY="deliveryCounter.v1", items=[];
+try{var s=localStorage.getItem(KEY); if(s) items=JSON.parse(s)||[];}catch(e){items=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+function $(i){return document.getElementById(i)}
+function gbp(p){return "£"+(p/100).toFixed(2)}
+function pence(v){var n=parseFloat(v);return isNaN(n)?null:Math.round(n*100)}
+var HK="deliveryCounter.hours";
+function earn(){var h=parseFloat($("hrs").value)||0,pay=Math.round(h*700),del=items.length*250;$("ePay").textContent=gbp(pay);$("eDel").textContent=gbp(del);$("eTot").textContent=gbp(pay+del)}
+function render(){earn();
+  var paid=items.filter(function(x){return x.t==="p"}), onl=items.length-paid.length;
+  $("nPaid").textContent=paid.length;$("nOnl").textContent=onl;$("nAll").textContent=items.length;
+  var sum=function(k){return paid.reduce(function(a,x){return a+x[k]},0)};
+  $("cash").textContent=gbp(sum("r"));$("given").textContent=gbp(sum("g"));$("retn").textContent=gbp(sum("c"));
+  var h="";
+  for(var i=items.length-1;i>=0;i--){var x=items[i];
+    h+='<div class="row"><span>#'+(i+1)+' · '+(x.t==="p"?"Paid":"Online")+' <span class="mut">'+x.at+'</span></span><span>'+(x.t==="p"?gbp(x.r)+' <span class="mut">(change '+gbp(x.c)+')</span>':'')+'</span></div>';}
+  $("log").innerHTML=h||'<div class="mut">No deliveries yet.</div>';
+}
+function calc(){
+  var r=pence($("rec").value), g=pence($("giv").value), c=$("chg"), l=$("chgLbl"), b=$("addPaid");
+  c.className="";
+  if(r===null||g===null){c.textContent="£0.00";l.textContent="Change to return";b.disabled=true;return}
+  var d=g-r;
+  if(d<0){c.textContent=gbp(-d);c.className="bad";l.textContent="Customer still owes";b.disabled=true}
+  else{c.textContent=gbp(d);c.className="ok";l.textContent="Change to return";b.disabled=(r<=0)}
+}
+function now(){var d=new Date();return d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+$("rec").oninput=calc;$("giv").oninput=calc;
+$("addPaid").onclick=function(){
+  var r=pence($("rec").value),g=pence($("giv").value);
+  items.push({t:"p",r:r,g:g,c:g-r,at:now()});save();
+  $("rec").value="";$("giv").value="";calc();render();
+};
+$("addOnl").onclick=function(){items.push({t:"o",at:now()});save();render()};
+$("undo").onclick=function(){items.pop();save();render()};
+$("reset").onclick=function(){$("confirmBox").className=""};
+$("no").onclick=function(){$("confirmBox").className="hide"};
+$("hrs").oninput=function(){try{localStorage.setItem(HK,$("hrs").value)}catch(e){}earn()};
+try{$("hrs").value=localStorage.getItem(HK)||""}catch(e){}
+$("yes").onclick=function(){items=[];save();$("hrs").value="";try{localStorage.removeItem(HK)}catch(e){}render();$("confirmBox").className="hide"};
+function tab(p){
+  $("paidBox").className="card"+(p?"":" hide");$("onlBox").className="card"+(p?" hide":"");
+  $("tPaid").className="tab"+(p?" on":"");$("tOnl").className="tab"+(p?"":" on");
+}
+$("tPaid").onclick=function(){tab(true)};$("tOnl").onclick=function(){tab(false)};
+render();calc();
+</script>
+</body>
+</html>
