@@ -42,8 +42,6 @@ input{width:100%;font-size:24px;padding:12px;border-radius:10px;border:1px solid
 </div>
 <div class="card" style="margin-top:8px;text-align:center"><small class="mut">Total cash payments (receipts)</small><b id="cash" style="display:block;font-size:34px">£0.00</b><div class="mut" style="font-size:13px">Handed over: <b id="given">£0.00</b> · Change returned: <b id="retn">£0.00</b></div></div>
 
-<div class="card" style="margin-top:8px"><b>Earnings</b><label for="hrs">Hours worked today (£7.00 per hour)</label><input id="hrs" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0"><div class="row"><span>Hourly pay</span><b id="ePay">£0.00</b></div><div class="row"><span>Deliveries (£2.50 each)</span><b id="eDel">£0.00</b></div><div class="row"><span><b>Total earnings</b></span><b id="eTot" class="ok" style="font-size:22px">£0.00</b></div></div>
-
 <div class="tabs">
   <button class="tab on" id="tPaid">Paid (cash)</button>
   <button class="tab" id="tOnl">Online</button>
@@ -79,6 +77,8 @@ input{width:100%;font-size:24px;padding:12px;border-radius:10px;border:1px solid
   <div id="log"><div class="mut">No deliveries yet.</div></div>
 </div>
 
+<div class="card" style="margin-top:8px"><b>Earnings</b><label for="hrs">Hours worked today (£7.00 per hour)</label><input id="hrs" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0"><div class="row"><span>Hourly pay</span><b id="ePay">£0.00</b></div><div class="row"><span>Deliveries (£2.50 each)</span><b id="eDel">£0.00</b></div><div class="row"><span><b>Total earnings</b></span><b id="eTot" class="ok" style="font-size:22px">£0.00</b></div></div>
+  
 <script>
 var KEY="deliveryCounter.v1", items=[];
 try{var s=localStorage.getItem(KEY); if(s) items=JSON.parse(s)||[];}catch(e){items=[];}
